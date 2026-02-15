@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Tracker — 4-Week Hybrid Program</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;500;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --accent-primary: #00ff88;
+            --accent-secondary: #ff3366;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border: #333333;
+            --complete: #00ff88;
+            --incomplete: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .fullscreen-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 14px 24px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fullscreen-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .fullscreen-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        header {
+            border-bottom: 4px solid var(--accent-primary);
+            padding: 32px 0;
+            margin-bottom: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4.5rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .week-indicator {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.05rem;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 6px;
+        }
+
+        /* Day Navigation */
+        .day-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+
+        .day-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            padding: 28px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+            min-height: 120px;
+        }
+
+        .day-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .day-btn:hover::before {
+            left: 100%;
+        }
+
+        .day-btn:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .day-btn.active {
+            border-color: var(--accent-primary);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .day-btn .day-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.85rem;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+        }
+
+        .day-btn .day-focus {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        .day-btn .day-fatigue {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .day-btn.today::after {
+            content: 'TODAY';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-secondary);
+            color: white;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Workout Section */
+        .workout-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .workout-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            background: var(--bg-card);
+            border-left: 6px solid var(--accent-primary);
+            padding: 24px 30px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .section-header h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.25rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .section-header .section-note {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            font-weight: 300;
+        }
+
+        /* Exercise Grid */
+        .exercise-grid {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        .exercise-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            padding: 24px 28px;
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            align-items: center;
+            gap: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 88px;
+        }
+
+        .exercise-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateX(6px);
+        }
+
+        .exercise-card.focused {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        .exercise-card.completed {
+            border-color: var(--complete);
+            background: rgba(0, 255, 136, 0.03);
+        }
+
+        .checkbox {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            border: 3px solid var(--incomplete);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .exercise-card.completed .checkbox {
+            border-color: var(--complete);
+            background: var(--complete);
+        }
+
+        .exercise-card.completed .checkbox::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--bg-dark);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .exercise-info {
+            min-width: 0;
+        }
+
+        .exercise-info h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            line-height: 1.3;
+        }
+
+        .exercise-details {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .exercise-stats {
+            text-align: right;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .exercise-reps {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 6px;
+        }
+
+        .exercise-rest {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: var(--border);
+            height: 12px;
+            margin: 36px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .progress-text {
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        /* Rest Day */
+        .rest-day {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .rest-day h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            letter-spacing: 4px;
+            color: var(--accent-primary);
+            margin-bottom: 20px;
+        }
+
+        .rest-day p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.75rem;
+            }
+
+            .day-nav {
+                grid-template-columns: 1fr;
+            }
+
+            .day-btn {
+                min-height: 100px;
+                padding: 22px 20px;
+            }
+
+            .exercise-card {
+                grid-template-columns: 44px 1fr;
+                gap: 18px;
+                padding: 20px 22px;
+            }
+
+            .exercise-stats {
+                grid-column: 2;
+                text-align: left;
+                margin-top: 12px;
+            }
+
+            .exercise-info h3 {
+                font-size: 1.35rem;
+            }
+        }
+
+        /* Timer */
+        .timer-display {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            border: 3px solid var(--accent-secondary);
+            padding: 20px 30px;
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-secondary);
+            display: none;
+            z-index: 999;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .timer-display.active {
+            display: block;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .timer-btn {
+            background: var(--accent-primary);
+            color: var(--bg-dark);
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .timer-btn:hover {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        /* Start button */
+        .start-workout-btn {
+            background: linear-gradient(135deg, var(--accent-primary), #00cc6a);
+            color: var(--bg-dark);
+            border: none;
+            padding: 18px 36px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .start-workout-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 28px rgba(0, 255, 136, 0.4);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Focus mode — today's plan only, bigger */
+        #plannerView {
+            transition: opacity 0.3s ease;
+        }
+
+        body.focus-mode #plannerView {
+            display: none !important;
+        }
+
+        #focusView {
+            display: none;
+            min-height: 100vh;
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        body.focus-mode #focusView {
+            display: block;
+        }
+
+        .focus-view-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+        }
+
+        .focus-view-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.25rem;
+            letter-spacing: 4px;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+        }
+
+        .exit-focus-btn {
+            background: transparent;
+            border: 2px solid var(--text-secondary);
+            color: var(--text-primary);
+            padding: 14px 28px;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .exit-focus-btn:hover {
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+        }
+
+        /* Bigger fonts in focus mode */
+        .focus-workout .section-header {
+            padding: 32px 40px;
+            margin-bottom: 32px;
+            border-left-width: 8px;
+        }
+
+        .focus-workout .section-header h2 {
+            font-size: 3.25rem;
+            letter-spacing: 4px;
+        }
+
+        .focus-workout .section-header .section-note {
+            font-size: 1.25rem;
+            margin-top: 14px;
+        }
+
+        .focus-workout .exercise-grid {
+            gap: 28px;
+            margin-bottom: 48px;
+        }
+
+        .focus-workout .exercise-card {
+            padding: 36px 40px;
+            min-height: 120px;
+            grid-template-columns: 64px 1fr auto;
+            gap: 32px;
+        }
+
+        .focus-workout .checkbox {
+            width: 56px;
+            height: 56px;
+            min-width: 56px;
+            min-height: 56px;
+            border-width: 3px;
+        }
+
+        .focus-workout .exercise-card.completed .checkbox::after {
+            font-size: 1.75rem;
+        }
+
+        .focus-workout .exercise-info h3 {
+            font-size: 2.1rem;
+            margin-bottom: 12px;
+        }
+
+        .focus-workout .exercise-details {
+            font-size: 1.25rem;
+        }
+
+        .focus-workout .exercise-reps {
+            font-size: 2.25rem;
+            margin-bottom: 8px;
+        }
+
+        .focus-workout .exercise-rest {
+            font-size: 1.05rem;
+        }
+
+        .focus-workout .timer-btn {
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+
+        /* Rep boxes — interactive set/rep tracker */
+        .rep-boxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .rep-box {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            border: 2px solid var(--border);
+            background: var(--bg-dark);
+            color: var(--text-secondary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .rep-box:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .rep-box.checked {
+            border-color: var(--complete);
+            background: var(--complete);
+            color: var(--bg-dark);
+        }
+
+        .rep-box.checked::after {
+            content: '✓';
+            position: absolute;
+            font-size: 1.1rem;
+        }
+
+        .rep-box span {
+            pointer-events: none;
+        }
+
+        .rep-box.checked span {
+            display: none;
+        }
+
+        .rep-boxes-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .rep-remaining {
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-left: 6px;
+        }
+
+        .focus-workout .rep-box {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            min-height: 52px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="plannerView">
+            <header>
+                <div class="header-row">
+                    <div>
+                        <h1>Hybrid Calisthenics Program</h1>
+                        <div class="week-indicator">Week <span id="currentWeek">1</span> of 4</div>
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" class="start-workout-btn" id="startWorkoutBtn">Start workout</button>
+                        <button type="button" class="fullscreen-btn" id="fullscreenBtn" title="Toggle fullscreen (F11)">
+                            <svg id="fullscreenIconExpand" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                            </svg>
+                            <svg id="fullscreenIconExit" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" style="display: none;">
+                                <path
+                                    d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                            </svg>
+                            <span id="fullscreenLabel">Full screen</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Day Navigation -->
+            <div class="day-nav" id="dayNav"></div>
+
+            <!-- Progress -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0 of 0 exercises completed</div>
+
+            <!-- Workout Sections -->
+            <div id="workoutContent"></div>
+        </div>
+    </div>
+
+    <!-- Focus mode: today's plan only (bigger) -->
+    <div id="focusView">
+        <div class="focus-view-bar">
+            <span class="focus-view-title" id="focusViewTitle">Today — Monday</span>
+            <button type="button" class="exit-focus-btn" id="exitFocusBtn">Exit</button>
+        </div>
+        <div id="focusWorkoutContent" class="focus-workout"></div>
+    </div>
+
+    <!-- Timer Display -->
+    <div class="timer-display" id="timerDisplay">
+        <div id="timerTime">0:00</div>
+        <div class="timer-controls">
+            <button class="timer-btn" onclick="pauseTimer()">Pause</button>
+            <button class="timer-btn" onclick="resetTimer()">Reset</button>
+            <button class="timer-btn" onclick="closeTimer()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Workout data
+        const workoutData = {
+            thursday: {
+                name: 'Thursday',
+                focus: 'Upper Push + Skill',
+                fatigue: 'Medium',
+                sections: [
+                    {
+                        name: 'Warm-up',
+                        exercises: [
+                            { name: 'Arm Circles', reps: '20', rest: '' },
+                            { name: 'Scapular Pushups', reps: '12', rest: '' },
+                            { name: 'Pike Shoulder Taps', reps: '10/side', rest: '' },
+                            { name: 'Deep Squat Hold', reps: '45s', rest: '' },
+                            { name: 'Wrist Prep', reps: '1 min', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Main Work',
+                        note: 'Heavy: 2-3 min rest',
+                        exercises: [
+                            { name: 'Feet Elevated Pushups', reps: 'Week 1: 4×8 | Week 2: 4×10 | Week 3: 4×10 (3-1-1) | Week 4: 5×8 weighted', rest: '90s' },
+                            { name: 'DB Floor Press', reps: 'Week 1: 4×10 | Week 2: 4×12 | Week 3: 5×10 | Week 4: 5×8 slow', rest: '2 min' },
+                            { name: 'Pike Pushups', reps: 'Week 1: 4×6 | Week 2: 4×8 | Week 3: 5×6 | Week 4: Decline 5×6', rest: '90s' }
+                        ]
+                    },
+                    {
+                        name: 'Accessory',
+                        exercises: [
+                            { name: 'DB Lateral Raise', reps: '3×12-15', rest: '' },
+                            { name: 'DB Overhead Triceps', reps: '3×12', rest: '' },
+                            { name: 'Narrow Pushups', reps: '2×AMRAP', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Core / Skill',
+                        exercises: [
+                            { name: 'Wall Handstand', reps: '4×20-40s', rest: '' },
+                            { name: 'Hollow Body Hold', reps: '3×30s', rest: '' },
+                            { name: 'Thoracic Bridge', reps: '2×30s', rest: '' }
+                        ]
+                    }
+                ]
+            },
+
+            friday: {
+                name: 'Friday',
+                focus: 'Lower Body Strength',
+                fatigue: 'Hard',
+                sections: [
+                    {
+                        name: 'Warm-up',
+                        exercises: [
+                            { name: 'Hip Circles', reps: '15', rest: '' },
+                            { name: 'Glute Bridges', reps: '15', rest: '' },
+                            { name: 'Squats', reps: '20', rest: '' },
+                            { name: 'Ankle Rocks', reps: '15', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Main Work',
+                        note: 'Heavy: 3 min rest',
+                        exercises: [
+                            { name: 'Zercher Squat', reps: 'Week 1: 4×6 | Week 2: 5×5 | Week 3: 6×4 heavier | Week 4: 5×3 heavy', rest: '3 min' },
+                            { name: 'Romanian Deadlift', reps: 'Week 1: 4×8 | Week 2: 4×10 | Week 3: 5×8 | Week 4: 5×6 slow', rest: '2 min' },
+                            { name: 'Bulgarian Split Squat', reps: 'Week 1: 3×8 | Week 2: 3×10 | Week 3: 4×8 | Week 4: 4×10', rest: '90s' }
+                        ]
+                    },
+                    {
+                        name: 'Accessory',
+                        exercises: [
+                            { name: 'DB Calf Raise', reps: '4×15-20', rest: '' },
+                            { name: 'Reverse Nordic', reps: '3×8', rest: '' },
+                            { name: 'Hamstring Slides', reps: '3×10', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Core / Mobility',
+                        exercises: [
+                            { name: 'Hanging/Floor Knee Raises', reps: '3×12', rest: '' },
+                            { name: 'Couch Stretch', reps: '2×45s', rest: '' },
+                            { name: 'Pancake Stretch', reps: '2×45s', rest: '' }
+                        ]
+                    }
+                ]
+            },
+
+            saturday: {
+                name: 'Saturday',
+                focus: 'Upper Pull',
+                fatigue: 'Medium-Hard',
+                sections: [
+                    {
+                        name: 'Warm-up',
+                        exercises: [
+                            { name: 'Dead Hang', reps: '60s total', rest: '' },
+                            { name: 'Scap Pullups', reps: '10', rest: '' },
+                            { name: 'Y-T Raises', reps: '12', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Main Work',
+                        note: 'Heavy: 2 min rest',
+                        exercises: [
+                            { name: 'Pull-up Progression', reps: 'Week 1: 5×3 feet-assisted | Week 2: 5×3 negatives (5s) | Week 3: 6×2 chest-to-bar attempts | Week 4: 6×2 strict attempts', rest: '2 min' },
+                            { name: 'Barbell Row', reps: 'Week 1: 4×8 | Week 2: 4×10 | Week 3: 5×8 | Week 4: 5×6 heavy', rest: '2 min' },
+                            { name: 'Chinups', reps: 'Week 1: 3×6 | Week 2: 3×8 | Week 3: 4×6 slow | Week 4: 4×6 pause', rest: '90s' }
+                        ]
+                    },
+                    {
+                        name: 'Accessory',
+                        exercises: [
+                            { name: 'Rear Delt Raise', reps: '3×15', rest: '' },
+                            { name: 'Hammer Curl', reps: '3×10', rest: '' },
+                            { name: 'Barbell Curl', reps: '2×12', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Core / Grip',
+                        exercises: [
+                            { name: 'L-Sit', reps: '4×10-20s', rest: '' },
+                            { name: 'Farmer Carry', reps: '4×30s', rest: '' },
+                            { name: 'Dead Hang', reps: '2×max', rest: '' }
+                        ]
+                    }
+                ]
+            },
+
+            monday: {
+                name: 'Monday',
+                focus: 'Recovery + Technique',
+                fatigue: 'Easy',
+                sections: [
+                    {
+                        name: 'Mobility Warm Flow',
+                        exercises: [
+                            { name: 'Deep Squat Pry', reps: '60s', rest: '' },
+                            { name: 'Cat-Cow', reps: '10', rest: '' },
+                            { name: 'Shoulder CARs', reps: '5/side', rest: '' },
+                            { name: 'Hip Flexor Pulses', reps: '10/side', rest: '' },
+                            { name: 'Scap Pushups', reps: '12', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Skill Practice',
+                        exercises: [
+                            { name: 'Wall Handstand', reps: '4×20-40s', rest: '' },
+                            { name: 'Scap Pullups', reps: '4×6', rest: '' },
+                            { name: 'Negative Pullups (5s down)', reps: '3×3', rest: '' },
+                            { name: 'Pike Compression', reps: '3×12', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Light Pump',
+                        exercises: [
+                            { name: 'Incline Pushups', reps: '3×12', rest: '' },
+                            { name: 'DB Curl', reps: '3×12', rest: '' },
+                            { name: 'Lateral Raise', reps: '3×15', rest: '' },
+                            { name: 'Slow Bodyweight Squats', reps: '2×20', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Core Stability',
+                        exercises: [
+                            { name: 'Dead Bug', reps: '3×10/side', rest: '' },
+                            { name: 'Side Plank', reps: '3×25s', rest: '' },
+                            { name: 'Reverse Plank', reps: '2×30s', rest: '' }
+                        ]
+                    },
+                    {
+                        name: 'Mobility Reset',
+                        exercises: [
+                            { name: 'Couch Stretch', reps: '60s/side', rest: '' },
+                            { name: 'Pancake Stretch', reps: '60s', rest: '' },
+                            { name: 'Thoracic Bridge', reps: '2×30s', rest: '' },
+                            { name: 'Dead Hang', reps: '60-90s', rest: '' }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        let currentDay = '';
+        let currentWeekNum = 1;
+        const exerciseGuides = {}; // kept for compatibility (form-guide modal removed)
+        let completedExercises = new Set();
+        let completedRepBoxes = new Set(); // e.g. "exerciseId-0", "exerciseId-1"
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerPaused = false;
+        let selectedCardId = null;
+
+        // Parse reps string into array of set labels for rep boxes. e.g. "4×8" → [8, 8, 8, 8], "3×12-15" → ["12-15", "12-15", "12-15"]
+        function parseRepBoxes(repsStr) {
+            if (!repsStr || typeof repsStr !== 'string') return [];
+            const s = repsStr.trim();
+            // N×M or N x M (sets × reps), optional trailing text like "weighted" or "slow"
+            const setMatch = s.match(/^(\d+)\s*[×x]\s*([\d\-]+s?)\s*(.*)$/i) || s.match(/(\d+)\s*[×x]\s*([\d\-]+s?)/i);
+            if (setMatch) {
+                const n = Math.min(parseInt(setMatch[1], 10), 20);
+                const label = setMatch[2].trim();
+                return Array(n).fill(label);
+            }
+            // Single number: one box
+            if (/^\d+$/.test(s)) return [s];
+            return [];
+        }
+
+        // Get reps text for the current week (1–4). Parses "Week 1: 4×8 | Week 2: 4×10 | ..." and returns only that week's part.
+        function getRepsForCurrentWeek(repsStr) {
+            if (!repsStr || typeof repsStr !== 'string') return repsStr || '';
+            const week = Math.min(Math.max(1, currentWeekNum), 4);
+            const parts = repsStr.split(/\s*\|\s*/);
+            for (const part of parts) {
+                const m = part.trim().match(/^Week\s*(\d)\s*:\s*(.+)$/i);
+                if (m && parseInt(m[1], 10) === week) return m[2].trim();
+            }
+            return repsStr.trim();
+        }
+
+        // Initialize
+        function init() {
+            calculateWeek();
+            loadProgress();
+            renderDayNav();
+            const today = getTodayDay();
+            selectDay(today);
+        }
+
+        // Get today's day
+        function getTodayDay() {
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const today = new Date().getDay();
+            const dayName = days[today].toLowerCase();
+
+            // Map to workout days
+            if (dayName === 'thursday' || dayName === 'friday' || dayName === 'saturday' || dayName === 'monday') {
+                return dayName;
+            }
+            // Default to Thursday if not a workout day
+            return 'thursday';
+        }
+
+        // Render day navigation
+        function renderDayNav() {
+            const navHTML = Object.keys(workoutData).map(day => {
+                const data = workoutData[day];
+                const isToday = day === getTodayDay() ? 'today' : '';
+                return `
+                    <div class="day-btn ${isToday}" onclick="selectDay('${day}')">
+                        <div class="day-name">${data.name}</div>
+                        <div class="day-focus">${data.focus}</div>
+                        <div class="day-fatigue">Fatigue: ${data.fatigue}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('dayNav').innerHTML = navHTML;
+        }
+
+        // Select day
+        function selectDay(day) {
+            currentDay = day;
+
+            // Update nav active state
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            if (typeof event !== 'undefined' && event?.target?.closest('.day-btn')) {
+                event.target.closest('.day-btn').classList.add('active');
+            }
+            const dayButtons = document.querySelectorAll('.day-btn');
+            dayButtons.forEach((btn, index) => {
+                if (Object.keys(workoutData)[index] === day) {
+                    btn.classList.add('active');
+                }
+            });
+
+            renderWorkout(day);
+            updateProgress();
+            focusFirstCard();
+        }
+
+        // Which container holds the visible workout (for focus mode vs planner)
+        function getActiveWorkoutContainer() {
+            return document.body.classList.contains('focus-mode')
+                ? document.getElementById('focusWorkoutContent')
+                : document.getElementById('workoutContent');
+        }
+
+        // Render workout into planner or focus view
+        function renderWorkout(day, targetId) {
+            targetId = targetId || 'workoutContent';
+            const data = workoutData[day];
+            const contentDiv = document.getElementById(targetId);
+            if (!contentDiv) return;
+
+            let html = data.sections.map(section => {
+                const exercisesHTML = section.exercises.map((exercise, idx) => {
+                    const exerciseId = `${day}-${section.name}-${idx}`;
+                    const isCompleted = completedExercises.has(exerciseId) ? 'completed' : '';
+                    const repsDisplay = getRepsForCurrentWeek(exercise.reps);
+                    const repBoxLabels = parseRepBoxes(repsDisplay);
+                    const totalSets = repBoxLabels.length;
+                    const completedSets = totalSets ? repBoxLabels.map((_, i) => `${exerciseId}-set-${i}`).filter(id => completedRepBoxes.has(id)).length : 0;
+                    const remaining = totalSets - completedSets;
+                    const repBoxesHTML = repBoxLabels.length > 0
+                        ? `<div class="rep-boxes-label">Sets <span class="rep-remaining" data-remaining-for="${exerciseId}">${remaining} left</span></div>
+                           <div class="rep-boxes" data-exercise-id="${exerciseId}">
+                             ${repBoxLabels.map((label, i) => {
+                                 const boxId = `${exerciseId}-set-${i}`;
+                                 const checked = completedRepBoxes.has(boxId) ? 'checked' : '';
+                                 return `<div class="rep-box ${checked}" data-box-id="${boxId}" data-exercise-id="${exerciseId}" title="Set ${i + 1}: ${label} reps" onclick="event.stopPropagation(); toggleRepBox('${boxId}', '${exerciseId}')"><span>${label}</span></div>`;
+                             }).join('')}
+                           </div>`
+                        : '';
+                    return `
+                        <div class="exercise-card ${isCompleted}" id="${exerciseId}" data-exercise-id="${exerciseId}" tabindex="0" onclick="toggleExercise('${exerciseId}')">
+                            <div class="checkbox" aria-hidden="true"></div>
+                            <div class="exercise-info">
+                                <h3>${exercise.name}</h3>
+                                <div class="exercise-details">${repsDisplay}</div>
+                            </div>
+                            <div class="exercise-stats">
+                                ${exercise.rest ? `<div class="exercise-rest">Rest: ${exercise.rest}</div>` : ''}
+                                ${repBoxesHTML}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return `
+                    <div class="section-header">
+                        <h2>${section.name}</h2>
+                        ${section.note ? `<div class="section-note">${section.note}</div>` : ''}
+                    </div>
+                    <div class="exercise-grid">
+                        ${exercisesHTML}
+                    </div>
+                `;
+            }).join('');
+
+            contentDiv.innerHTML = `<div class="workout-section active">${html}</div>`;
+            focusFirstCard();
+        }
+
+        function focusFirstCard() {
+            const container = getActiveWorkoutContainer();
+            const first = container ? container.querySelector('.exercise-card') : null;
+            if (first) {
+                setFocusedCard(first.id);
+            } else {
+                selectedCardId = null;
+            }
+        }
+
+        function setFocusedCard(exerciseId) {
+            const container = getActiveWorkoutContainer();
+            if (container) {
+                container.querySelectorAll('.exercise-card').forEach(card => {
+                    card.classList.toggle('focused', card.id === exerciseId);
+                });
+            }
+            selectedCardId = exerciseId;
+            const card = document.getElementById(exerciseId);
+            if (card) card.focus();
+        }
+
+        function startFocusMode() {
+            document.body.classList.add('focus-mode');
+            document.getElementById('workoutContent').innerHTML = '';
+            currentDay = getTodayDay();
+            document.getElementById('focusViewTitle').textContent = 'Today — ' + workoutData[currentDay].name;
+            renderWorkout(currentDay, 'focusWorkoutContent');
+            updateProgress();
+        }
+
+        function exitFocusMode() {
+            document.body.classList.remove('focus-mode');
+            document.getElementById('focusWorkoutContent').innerHTML = '';
+            renderWorkout(currentDay);
+            updateProgress();
+            focusFirstCard();
+        }
+
+        // Toggle a single rep/set box (click handler)
+        function toggleRepBox(boxId, exerciseId) {
+            const el = document.querySelector(`[data-box-id="${boxId}"]`);
+            if (!el) return;
+            if (completedRepBoxes.has(boxId)) {
+                completedRepBoxes.delete(boxId);
+                el.classList.remove('checked');
+            } else {
+                completedRepBoxes.add(boxId);
+                el.classList.add('checked');
+            }
+            const container = document.querySelector(`.rep-boxes[data-exercise-id="${exerciseId}"]`);
+            const total = container ? container.querySelectorAll('.rep-box').length : 0;
+            const checked = container ? container.querySelectorAll('.rep-box.checked').length : 0;
+            const remainingEl = document.querySelector(`[data-remaining-for="${exerciseId}"]`);
+            if (remainingEl) remainingEl.textContent = (total - checked) + ' left';
+            saveProgress();
+        }
+
+        // Toggle exercise completion
+        function toggleExercise(exerciseId) {
+            setFocusedCard(exerciseId);
+            const el = document.getElementById(exerciseId);
+            if (!el) return;
+            if (completedExercises.has(exerciseId)) {
+                completedExercises.delete(exerciseId);
+                el.classList.remove('completed');
+            } else {
+                completedExercises.add(exerciseId);
+                el.classList.add('completed');
+            }
+            saveProgress();
+            updateProgress();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const data = workoutData[currentDay];
+            const totalExercises = data.sections.reduce((sum, section) => sum + section.exercises.length, 0);
+            const completed = Array.from(completedExercises).filter(id => id.startsWith(currentDay)).length;
+
+            const percentage = (completed / totalExercises) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${completed} of ${totalExercises} exercises completed`;
+        }
+
+        // Rest timer
+        function startRestTimer(restTime) {
+            // Parse rest time (e.g., "90s", "2 min")
+            let seconds = 0;
+            if (restTime.includes('min')) {
+                seconds = parseInt(restTime) * 60;
+            } else {
+                seconds = parseInt(restTime);
+            }
+
+            timerSeconds = seconds;
+            timerPaused = false;
+            document.getElementById('timerDisplay').classList.add('active');
+            updateTimerDisplay();
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!timerPaused && timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+
+                    if (timerSeconds === 0) {
+                        clearInterval(timerInterval);
+                        // Play sound or alert
+                        alert('Rest period complete!');
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerTime').textContent =
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function pauseTimer() {
+            timerPaused = !timerPaused;
+            event.target.textContent = timerPaused ? 'Resume' : 'Pause';
+        }
+
+        function resetTimer() {
+            timerPaused = false;
+            timerSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        function closeTimer() {
+            document.getElementById('timerDisplay').classList.remove('active');
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        // Save/load progress
+        function saveProgress() {
+            localStorage.setItem('workoutProgress', JSON.stringify(Array.from(completedExercises)));
+            localStorage.setItem('workoutRepBoxes', JSON.stringify(Array.from(completedRepBoxes)));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('workoutProgress');
+            if (saved) {
+                completedExercises = new Set(JSON.parse(saved));
+            }
+            const savedBoxes = localStorage.getItem('workoutRepBoxes');
+            if (savedBoxes) {
+                completedRepBoxes = new Set(JSON.parse(savedBoxes));
+            }
+        }
+
+        // Calculate current week (1–4) and store for rep filtering
+        function calculateWeek() {
+            const startDate = new Date('2026-02-10'); // Adjust this to your program start
+            const today = new Date();
+            const diffTime = Math.abs(today - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const week = Math.min(Math.max(1, Math.ceil(diffDays / 7)), 4);
+            currentWeekNum = week;
+            const el = document.getElementById('currentWeek');
+            if (el) el.textContent = week;
+        }
+
+        // Space key toggles focused exercise checkbox
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== ' ' || e.repeat) return;
+            const tag = document.activeElement?.tagName?.toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'button' || tag === 'a') return;
+            if (selectedCardId) {
+                e.preventDefault();
+                toggleExercise(selectedCardId);
+            }
+        });
+
+        // Arrow keys move focus between cards (optional)
+        document.addEventListener('keydown', (e) => {
+            const container = getActiveWorkoutContainer();
+            if (!container) return;
+            const cards = Array.from(container.querySelectorAll('.exercise-card'));
+            const idx = cards.findIndex(c => c.id === selectedCardId);
+            if (idx === -1) return;
+            if (e.key === 'ArrowDown' && idx < cards.length - 1) {
+                e.preventDefault();
+                setFocusedCard(cards[idx + 1].id);
+            } else if (e.key === 'ArrowUp' && idx > 0) {
+                e.preventDefault();
+                setFocusedCard(cards[idx - 1].id);
+            }
+        });
+
+        // Fullscreen toggle
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const fullscreenIconExpand = document.getElementById('fullscreenIconExpand');
+        const fullscreenIconExit = document.getElementById('fullscreenIconExit');
+        const fullscreenLabel = document.getElementById('fullscreenLabel');
+
+        function toggleFullscreen() {
+            const doc = document.documentElement;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!isFullscreen) {
+                const req = doc.requestFullscreen || doc.webkitRequestFullscreen;
+                if (req) req.call(doc).then(updateFullscreenButton).catch(() => { });
+            } else {
+                const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exit) exit.call(document).then(updateFullscreenButton).catch(() => { });
+            }
+        }
+
+        function updateFullscreenButton() {
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+            if (isFullscreen) {
+                fullscreenIconExpand.style.display = 'none';
+                fullscreenIconExit.style.display = 'block';
+                fullscreenLabel.textContent = 'Exit full screen';
+            } else {
+                fullscreenIconExpand.style.display = 'block';
+                fullscreenIconExit.style.display = 'none';
+                fullscreenLabel.textContent = 'Full screen';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        document.getElementById('startWorkoutBtn').addEventListener('click', startFocusMode);
+        document.getElementById('exitFocusBtn').addEventListener('click', exitFocusMode);
+
+        // Initialize on load
+        window.onload = () => {
+            init();
+        };
+    </script>
+</body>
+
+</html>
